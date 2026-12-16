@@ -1,0 +1,54 @@
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Build unsigned IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x ./build_unsigned.sh
+          ./build_unsigned.sh 2>&1 | tee "$RUNNER_TEMP/xcodebuild.log"
+          test -s ./build/HYper-Regedit-Key-Enabled-unsigned.ipa
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: HYper-Regedit-Key-Enabled-unsigned-ipa
+          path: build/HYper-Regedit-Key-Enabled-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: HYper-Regedit-build-log
+          path: ${{ runner.temp }}/xcodebuild.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Write build summary
+        if: always()
+        run: |
+          {
+            echo "### IPA build"
+            echo "Scheme: OGIOS"
+            echo "Signing: disabled"
+            echo "Runner: macos-15"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Clean build output
+        if: always()
+        run: rm -rf build
