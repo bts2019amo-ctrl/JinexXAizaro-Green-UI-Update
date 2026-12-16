@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-latest
     timeout-minutes: 30
     steps:
       - name: Checkout source
@@ -46,7 +46,7 @@ jobs:
             echo "### IPA build"
             echo "Scheme: OGIOS"
             echo "Signing: disabled"
-            echo "Runner: macos-14"
+            echo "Runner: macos-latest"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Clean build output
